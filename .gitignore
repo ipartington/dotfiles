@@ -1,0 +1,21 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local overrides — never commit secrets or machine-specific config
+*.local
+.env
+.env.*
+
+# Backup files created by install scripts
+*.bak.*
+
+# oh-my-posh cache
+.posh-cache/

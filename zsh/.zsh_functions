@@ -1,0 +1,242 @@
+# =============================================================================
+# .zsh_functions — helper shell functions
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# kubectl context switcher (fzf)
+# Usage: kctx [context-name]
+#        Without arg: interactive fzf picker
+# -----------------------------------------------------------------------------
+kctx() {
+  if [[ $# -eq 1 ]]; then
+    kubectl config use-context "$1"
+    return
+  fi
+
+  if ! command -v fzf &>/dev/null; then
+    echo "fzf not found. Usage: kctx <context>" >&2
+    kubectl config get-contexts --output=name
+    return 1
+  fi
+
+  local ctx
+  ctx=$(kubectl config get-contexts --output=name 2>/dev/null | fzf \
+    --prompt="kubectl context> " \
+    --preview="kubectl config get-contexts {} 2>/dev/null" \
+    --preview-window=down:5 \
+    --height=40% \
+    --border) || return 0
+
+  [[ -n "$ctx" ]] && kubectl config use-context "$ctx"
+}
+
+# -----------------------------------------------------------------------------
+# kubectl namespace switcher (fzf)
+# Usage: kns [namespace]
+#        Without arg: interactive fzf picker
+# -----------------------------------------------------------------------------
+kns() {
+  if [[ $# -eq 1 ]]; then
+    kubectl config set-context --current --namespace="$1"
+    return
+  fi
+
+  if ! command -v fzf &>/dev/null; then
+    echo "fzf not found. Usage: kns <namespace>" >&2
+    kubectl get namespaces --output=name | sed 's|namespace/||'
+    return 1
+  fi
+
+  local ns
+  ns=$(kubectl get namespaces --output=name 2>/dev/null \
+    | sed 's|namespace/||' \
+    | fzf \
+        --prompt="namespace> " \
+        --height=40% \
+        --border) || return 0
+
+  [[ -n "$ns" ]] && kubectl config set-context --current --namespace="$ns"
+}
+
+# -----------------------------------------------------------------------------
+# Azure subscription switcher (fzf)
+# Usage: azsub [subscription-name-or-id]
+#        Without arg: interactive fzf picker
+# -----------------------------------------------------------------------------
+azsub() {
+  if [[ $# -eq 1 ]]; then
+    az account set --subscription "$1" && az account show --output table
+    return
+  fi
+
+  if ! command -v fzf &>/dev/null; then
+    echo "fzf not found. Usage: azsub <subscription>" >&2
+    az account list --output table
+    return 1
+  fi
+
+  local sub
+  sub=$(az account list --output json 2>/dev/null \
+    | command grep -E '"name"|"id"' \
+    | paste - - \
+    | sed 's/[",]//g; s/  name: //; s/  id: /  /' \
+    | fzf \
+        --prompt="az subscription> " \
+        --height=40% \
+        --border \
+        --with-nth=1 \
+        --delimiter='\s{2,}') || return 0
+
+  local sub_name
+  sub_name=$(echo "$sub" | awk '{print $1}')
+  if [[ -n "$sub_name" ]]; then
+    az account set --subscription "$sub_name" && az account show --output table
+  fi
+}
+
+# A simpler azsub using jq if available
+if command -v jq &>/dev/null; then
+  azsub() {
+    if [[ $# -eq 1 ]]; then
+      az account set --subscription "$1" && az account show --output table
+      return
+    fi
+
+    if ! command -v fzf &>/dev/null; then
+      echo "fzf not found. Usage: azsub <subscription>" >&2
+      az account list --query '[].{Name:name, ID:id}' --output table
+      return 1
+    fi
+
+    local selection
+    selection=$(az account list --output json 2>/dev/null \
+      | jq -r '.[] | "\(.name)\t\(.id)\t\(if .isDefault then "*" else " " end)"' \
+      | fzf \
+          --prompt="az subscription> " \
+          --height=40% \
+          --border \
+          --delimiter='\t' \
+          --with-nth=1,3 \
+          --preview='echo "ID: {2}"') || return 0
+
+    local sub_id
+    sub_id=$(echo "$selection" | cut -f2)
+    if [[ -n "$sub_id" ]]; then
+      az account set --subscription "$sub_id" && az account show --output table
+    fi
+  }
+fi
+
+# -----------------------------------------------------------------------------
+# Docker context switcher (fzf)
+# Usage: dctx [context-name]
+#        Without arg: interactive fzf picker
+# -----------------------------------------------------------------------------
+dctx() {
+  if [[ $# -eq 1 ]]; then
+    docker context use "$1"
+    return
+  fi
+
+  if ! command -v fzf &>/dev/null; then
+    echo "fzf not found. Usage: dctx <context>" >&2
+    docker context ls
+    return 1
+  fi
+
+  local ctx
+  ctx=$(docker context ls --format '{{.Name}}' 2>/dev/null | fzf \
+    --prompt="docker context> " \
+    --height=40% \
+    --border) || return 0
+
+  [[ -n "$ctx" ]] && docker context use "$ctx"
+}
+
+# -----------------------------------------------------------------------------
+# Terraform workspace switcher (fzf)
+# Usage: tfws [workspace-name]
+#        Without arg: interactive fzf picker
+# -----------------------------------------------------------------------------
+unalias tfws 2>/dev/null
+tfws() {
+  if [[ $# -eq 1 ]]; then
+    terraform workspace select "$1"
+    return
+  fi
+
+  if ! command -v fzf &>/dev/null; then
+    echo "fzf not found. Usage: tfws <workspace>" >&2
+    terraform workspace list
+    return 1
+  fi
+
+  local ws
+  ws=$(terraform workspace list 2>/dev/null \
+    | sed 's/^[* ]*//' \
+    | fzf \
+        --prompt="tf workspace> " \
+        --height=40% \
+        --border) || return 0
+
+  [[ -n "$ws" ]] && terraform workspace select "$ws"
+}
+
+# -----------------------------------------------------------------------------
+# mkcd — make directory and cd into it
+# -----------------------------------------------------------------------------
+mkcd() {
+  [[ $# -eq 0 ]] && { echo "Usage: mkcd <dir>" >&2; return 1; }
+  mkdir -p "$1" && cd "$1"
+}
+
+# -----------------------------------------------------------------------------
+# extract — universal archive extractor
+# -----------------------------------------------------------------------------
+extract() {
+  if [[ -z "$1" ]]; then
+    echo "Usage: extract <archive>" >&2
+    return 1
+  fi
+  if [[ ! -f "$1" ]]; then
+    echo "'$1' is not a valid file" >&2
+    return 1
+  fi
+  case "$1" in
+    *.tar.bz2)  tar xjf "$1"   ;;
+    *.tar.gz)   tar xzf "$1"   ;;
+    *.tar.xz)   tar xJf "$1"   ;;
+    *.bz2)      bunzip2 "$1"   ;;
+    *.rar)      unrar x "$1"   ;;
+    *.gz)       gunzip "$1"    ;;
+    *.tar)      tar xf "$1"    ;;
+    *.tbz2)     tar xjf "$1"   ;;
+    *.tgz)      tar xzf "$1"   ;;
+    *.zip)      unzip "$1"     ;;
+    *.Z)        uncompress "$1";;
+    *.7z)       7z x "$1"      ;;
+    *)          echo "'$1' cannot be extracted via extract()" >&2; return 1 ;;
+  esac
+}
+
+# -----------------------------------------------------------------------------
+# portcheck — check if a port is in use
+# -----------------------------------------------------------------------------
+portcheck() {
+  [[ -z "$1" ]] && { echo "Usage: portcheck <port>" >&2; return 1; }
+  ss -tulpn | grep ":$1 "
+}
+
+# -----------------------------------------------------------------------------
+# kubeforward — port-forward shorthand
+# Usage: kubeforward <pod-name-prefix> <local-port> <remote-port> [namespace]
+# -----------------------------------------------------------------------------
+kubeforward() {
+  local pod ns_flag=""
+  [[ $# -lt 3 ]] && { echo "Usage: kubeforward <pod-prefix> <local-port> <remote-port> [namespace]" >&2; return 1; }
+  [[ -n "$4" ]] && ns_flag="-n $4"
+  pod=$(kubectl get pods ${ns_flag} -o name 2>/dev/null | grep "$1" | head -1)
+  [[ -z "$pod" ]] && { echo "No pod found matching '$1'" >&2; return 1; }
+  echo "Forwarding $2 -> $pod:$3"
+  kubectl port-forward ${ns_flag} "$pod" "$2:$3"
+}

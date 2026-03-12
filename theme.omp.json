@@ -1,0 +1,187 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeBloem/oh-my-posh/main/themes/schema.json",
+  "version": 2,
+  "final_space": true,
+  "console_title_template": "{{ .Shell }} in {{ .Folder }}",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "os",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#444444",
+          "template": " {{ .Icon }} "
+        },
+        {
+          "type": "path",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#61afef",
+          "properties": {
+            "style": "agnoster_short",
+            "max_depth": 4,
+            "home_icon": "\uf7db",
+            "folder_icon": "\uf115",
+            "folder_separator_icon": " \ue0b1 "
+          },
+          "template": " \uf07c {{ .Path }} "
+        },
+        {
+          "type": "git",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#e06c75",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#e5c07b{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#c678dd{{ end }}",
+            "{{ if gt .Ahead 0 }}#98c379{{ end }}",
+            "{{ if gt .Behind 0 }}#e06c75{{ end }}"
+          ],
+          "properties": {
+            "branch_icon": "\ue725 ",
+            "fetch_status": true,
+            "fetch_upstream_icon": true,
+            "branch_max_length": 25,
+            "truncate_symbol": "\u2026"
+          },
+          "template": " {{ .HEAD }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if gt .Ahead 0 }} \u2191{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} \u2193{{ .Behind }}{{ end }} "
+        },
+        {
+          "type": "kubectl",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#326ce5",
+          "properties": {
+            "display_error": false,
+            "parse_kubeconfig": false
+          },
+          "template": " \uf1d3 {{ .Context }}{{ if .Namespace }}::{{ .Namespace }}{{ end }} "
+        },
+        {
+          "type": "az",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#0072c6",
+          "template": " \ufd03 {{ .EnvironmentName }} "
+        },
+        {
+          "type": "docker",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#2496ed",
+          "template": " \uf308 {{ .Context }} "
+        },
+        {
+          "type": "terraform",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#7b42bc",
+          "template": " \uf1d3 tf:{{ .WorkspaceName }} "
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "type": "node",
+          "style": "plain",
+          "foreground": "#98c379",
+          "background": "transparent",
+          "template": "\ue718 {{ .Full }} ",
+          "properties": {
+            "display_mode": "files",
+            "fetch_package_manager": false
+          }
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "foreground": "#e5c07b",
+          "background": "transparent",
+          "template": "\ue235 {{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }} ",
+          "properties": {
+            "display_mode": "files",
+            "fetch_virtual_env": true
+          }
+        },
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#abb2bf",
+          "background": "transparent",
+          "template": "\uf017 {{ .FormattedMs }} ",
+          "properties": {
+            "threshold": 2000,
+            "style": "austin",
+            "always_enabled": false
+          }
+        },
+        {
+          "type": "battery",
+          "style": "plain",
+          "foreground": "#98c379",
+          "background": "transparent",
+          "foreground_templates": [
+            "{{ if eq \"Discharging\" .State.String }}{{ if lt .Percentage 20 }}#e06c75{{ end }}{{ end }}",
+            "{{ if eq \"Discharging\" .State.String }}{{ if lt .Percentage 50 }}#e5c07b{{ end }}{{ end }}"
+          ],
+          "template": "{{ if not (eq .State.String \"Full\") }}{{ if eq .State.String \"Charging\" }}\uf0e7{{ else }}\uf242{{ end }} {{ .Percentage }}% {{ end }}",
+          "properties": {
+            "charged_icon": "",
+            "charging_icon": "\uf0e7 ",
+            "discharging_icon": "\uf242 "
+          }
+        },
+        {
+          "type": "time",
+          "style": "plain",
+          "foreground": "#56b6c2",
+          "background": "transparent",
+          "template": "\uf017 {{ .CurrentDate | date \"15:04\" }}"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "exit",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "#ffffff",
+          "background": "#98c379",
+          "background_templates": [
+            "{{ if gt .Code 0 }}#e06c75{{ end }}"
+          ],
+          "template": " {{ if gt .Code 0 }}\u2717 {{ .Code }}{{ else }}\u2713{{ end }} ",
+          "properties": {
+            "always_enabled": true
+          }
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "#abb2bf",
+          "background": "transparent",
+          "template": " "
+        }
+      ]
+    }
+  ]
+}

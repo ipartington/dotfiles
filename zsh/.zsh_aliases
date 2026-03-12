@@ -1,0 +1,129 @@
+# =============================================================================
+# .zsh_aliases — shell aliases
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# kubectl
+# -----------------------------------------------------------------------------
+alias k='kubectl'
+alias kg='kubectl get'
+alias kd='kubectl describe'
+alias kdel='kubectl delete'
+alias kl='kubectl logs'
+alias klf='kubectl logs -f'
+alias kex='kubectl exec -it'
+alias kap='kubectl apply -f'
+alias kgp='kubectl get pods'
+alias kgpw='kubectl get pods -w'
+alias kgs='kubectl get services'
+alias kgd='kubectl get deployments'
+alias kgn='kubectl get nodes'
+alias kga='kubectl get all'
+# kctx and kns are defined as functions in .zsh_functions (fzf pickers)
+
+# -----------------------------------------------------------------------------
+# terraform
+# -----------------------------------------------------------------------------
+alias tf='terraform'
+alias tfi='terraform init'
+alias tfp='terraform plan'
+alias tfa='terraform apply'
+alias tfaa='terraform apply -auto-approve'
+alias tfd='terraform destroy'
+alias tfda='terraform destroy -auto-approve'
+alias tfo='terraform output'
+alias tfs='terraform show'
+alias tfv='terraform validate'
+alias tff='terraform fmt'
+alias tfwr='terraform workspace'
+alias tfwl='terraform workspace list'
+alias tfwn='terraform workspace new'
+# tfws is defined as a function in .zsh_functions (fzf picker)
+
+# -----------------------------------------------------------------------------
+# azure
+# -----------------------------------------------------------------------------
+alias azlogin='az login --use-device-code'
+alias azlogout='az logout'
+alias azwho='az account show'
+alias azlist='az account list --output table'
+alias azset='az account set --subscription'
+alias azrg='az group list --output table'
+alias azloc='az account list-locations --output table'
+
+# -----------------------------------------------------------------------------
+# docker
+# -----------------------------------------------------------------------------
+alias d='docker'
+alias dps='docker ps'
+alias dpsa='docker ps -a'
+alias dex='docker exec -it'
+alias di='docker images'
+alias dip='docker image prune -f'
+alias dvp='docker volume prune -f'
+alias dsp='docker system prune -f'
+alias dl='docker logs'
+alias dlf='docker logs -f'
+alias dcp='docker-compose'
+alias dcup='docker-compose up -d'
+alias dcdown='docker-compose down'
+alias dclogs='docker-compose logs -f'
+
+# -----------------------------------------------------------------------------
+# git
+# -----------------------------------------------------------------------------
+alias g='git'
+alias gs='git status'
+alias ga='git add'
+alias gaa='git add --all'
+alias gc='git commit'
+alias gcm='git commit -m'
+alias gca='git commit --amend'
+alias gco='git checkout'
+alias gcob='git checkout -b'
+alias gb='git branch'
+alias gbd='git branch -d'
+alias gbD='git branch -D'
+alias gd='git diff'
+alias gds='git diff --staged'
+alias gf='git fetch'
+alias gfa='git fetch --all'
+alias gl='git pull'
+alias gp='git push'
+alias gpf='git push --force-with-lease'
+alias gst='git stash'
+alias gstp='git stash pop'
+alias gstl='git stash list'
+alias grb='git rebase'
+alias grbi='git rebase -i'
+alias grba='git rebase --abort'
+alias grbc='git rebase --continue'
+alias glog='git log --oneline --decorate --graph --all'
+alias glogs='git log --oneline --decorate --graph'
+alias glogp='git log --pretty=format:"%C(yellow)%h%Creset %C(blue)%an%Creset %C(green)%ar%Creset %s"'
+alias gremote='git remote -v'
+
+# -----------------------------------------------------------------------------
+# navigation
+# -----------------------------------------------------------------------------
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias ll='ls -alF --color=auto'
+alias la='ls -A --color=auto'
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+
+# -----------------------------------------------------------------------------
+# misc
+# -----------------------------------------------------------------------------
+alias reload='source ~/.zshrc'
+alias zshrc='${EDITOR:-vim} ~/.zshrc'
+alias dotfiles='cd ${DOTFILES_DIR:-$HOME/dotfiles}'
+alias path='echo $PATH | tr ":" "\n"'
+alias ports='ss -tulpn'
+alias myip='curl -s ifconfig.me && echo'
+alias weather='curl -s wttr.in'
